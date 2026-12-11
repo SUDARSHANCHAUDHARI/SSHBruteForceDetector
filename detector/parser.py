@@ -22,13 +22,15 @@ MONTHS = {
     "Nov": 11,
     "Dec": 12,
 }
+# Anchored at both ends: the username is attacker-controlled, so a name that embeds
+# "Failed password for ... from <ip> port <n>" must not change the event type or source IP.
 FAILED_RE = re.compile(
-    r"(?P<timestamp>\w+\s+\d+\s+[\d:]+).*Failed password for(?: invalid user)? "
-    r"(?P<user>\S+) from (?P<ip>[\d.]+) port (?P<port>\d+)"
+    r"^(?P<timestamp>\w+\s+\d+\s+[\d:]+) \S+ sshd(?:-session)?\[\d+\]: Failed password for(?: invalid user)? "
+    r"(?P<user>.+) from (?P<ip>[\d.]+) port (?P<port>\d+)(?: ssh2)?\s*$"
 )
 ACCEPTED_RE = re.compile(
-    r"(?P<timestamp>\w+\s+\d+\s+[\d:]+).*Accepted password for (?P<user>\S+) "
-    r"from (?P<ip>[\d.]+) port (?P<port>\d+)"
+    r"^(?P<timestamp>\w+\s+\d+\s+[\d:]+) \S+ sshd(?:-session)?\[\d+\]: Accepted password for (?P<user>.+) "
+    r"from (?P<ip>[\d.]+) port (?P<port>\d+)(?: ssh2)?\s*$"
 )
 
 
