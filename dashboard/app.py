@@ -21,6 +21,14 @@ NEXT_STEPS = {
 }
 
 
+def md_escape(value: object) -> str:
+    """Escape untrusted log text (usernames) for Markdown output."""
+    text = str(value).replace("\\", "\\\\").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    for char in "|[]`":
+        text = text.replace(char, "\\" + char)
+    return text.replace("\r", " ").replace("\n", " ")
+
+
 def build_markdown(summary: dict, findings: list[dict], alerts: list[str]) -> str:
     """Return a simple Markdown dashboard report."""
     lines = [
@@ -33,7 +41,7 @@ def build_markdown(summary: dict, findings: list[dict], alerts: list[str]) -> st
         f"- Successful logins: {summary['successful_logins']}",
         f"- Alerts: {summary['alerts']}",
         f"- Highest severity: `{summary['highest_severity']}`",
-        f"- Unique failed users: {', '.join(summary['unique_failed_users'])}",
+        f"- Unique failed users: {md_escape(', '.join(summary['unique_failed_users']))}",
         "",
         "## Top Failed IPs",
         "",
@@ -44,7 +52,7 @@ def build_markdown(summary: dict, findings: list[dict], alerts: list[str]) -> st
     if not alerts:
         lines.append("No brute-force alerts detected.")
     else:
-        lines.extend([f"- {alert}" for alert in alerts])
+        lines.extend([f"- {md_escape(alert)}" for alert in alerts])
     lines.extend(["", "## Findings", ""])
     for finding in findings:
         kind = str(finding["kind"])
@@ -54,7 +62,7 @@ def build_markdown(summary: dict, findings: list[dict], alerts: list[str]) -> st
                 "",
                 f"- Severity: `{finding['severity']}`",
                 f"- Type: `{kind}`",
-                f"- Evidence: `{finding['evidence']}`",
+                f"- Evidence: {md_escape(finding['evidence'])}",
                 f"- Recommended next step: {NEXT_STEPS.get(kind, 'Review this finding with the source auth log.')}",
                 "",
             ]
@@ -76,7 +84,7 @@ def build_triage_markdown(summary: dict, timeline: list[dict], findings: list[di
     ]
     for row in timeline:
         lines.append(
-            f"- `{row['ip']}`: {row['failed_logins']} failed, {row['successful_logins']} successful, users={', '.join(row['users'])}"
+            f"- `{row['ip']}`: {row['failed_logins']} failed, {row['successful_logins']} successful, users={md_escape(', '.join(row['users']))}"
         )
     lines.extend(["", "## Analyst Queue", ""])
     if not findings:
