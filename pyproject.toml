@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sshbruteforcedetector"
-version = "1.0.0"
+version = "1.0.3"
 description = "Linux auth log detector for repeated SSH failed-login attacks and alert summaries"
 readme = "README.md"
 license = { file = "LICENSE" }
