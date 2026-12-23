@@ -118,6 +118,9 @@ def main() -> None:
     parser.add_argument("--threshold", type=int, default=3)
     parser.add_argument("--out-dir", type=Path, default=Path("reports"))
     args = parser.parse_args()
+    for path in [args.log]:
+        if path.is_dir() or not path.exists():
+            parser.error(f"input file not found: {path}")
     summary = analyze(args.log, args.threshold, args.out_dir)
     print(f"Parsed {summary['total_events']} events")
     print(f"Generated {summary['alerts']} alert(s)")
